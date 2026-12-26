@@ -23,6 +23,7 @@ app.add_middleware(
 app.include_router(process_router, prefix="/api")
 
 
+@app.get("/svc/api/health", include_in_schema=False)
 @app.get("/api/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}

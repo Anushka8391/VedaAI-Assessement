@@ -7,7 +7,8 @@ import type { Assessment } from "./types";
 
 type UploadKind = "question" | "answer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// In production the backend is served from the same site under /svc (see vercel.json).
+const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? "/svc" : "http://localhost:8000");
 // Keep in step with MAX_FILE_BYTES on the server, which is the check that counts.
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["application/pdf", "image/png", "image/jpeg"];
