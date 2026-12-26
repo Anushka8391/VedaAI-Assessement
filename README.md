@@ -1,161 +1,72 @@
-# VedaAI – AI-Powered Assessment Platform
+# VedaAI: handwritten assessment review (prototype)
 
-VedaAI is an AI-powered assessment platform designed for educational institutions and teachers to simplify the evaluation of student answer sheets.
+Upload a question paper and one student's answer sheet. Google Gemini reads both, matches handwritten
+answers to questions and suggests marks and feedback. A teacher reviews the result on a page that
+highlights each answer on the answer sheet.
 
-The application provides a workflow to upload question papers and student answer sheets and process them to generate structured assessment insights.
+This is a prototype. Marks are **AI suggestions**, and accuracy has not been measured.
 
-## 🚀 Live Demo
+## How it works
 
-https://veda-ai-assessment.vercel.app
+1. The FastAPI backend checks both files and renders the answer sheet pages.
+2. Gemini gets both files and returns questions, answers with their positions, and one result per
+   question, following a fixed JSON schema.
+3. The backend validates that output: it drops impossible regions, refuses to reuse an answer, keeps
+   scores within the printed marks, and calculates the totals itself.
+4. The Next.js frontend shows the result.
 
-## 📦 GitHub Repository
+If anything fails, you get an error. Sample data is shown only when you click
+**View a sample result**, and it is labelled as sample data.
 
-https://github.com/Anushka8391/VedaAI-Assessment
+## Running locally
 
-## ✨ Key Features
+Needs Python 3.12 or newer and Node.js 22 or newer.
 
-- Upload question papers
-- Upload student answer sheets
-- AI-assisted document processing
-- Assessment and evaluation workflow
-- Structured assessment results
-- Teacher-oriented dashboard
-- Clean and responsive user interface
-- Frontend and backend maintained in a single monorepository
+Backend:
 
-## 🛠️ Tech Stack
-
-### Frontend
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-
-### Backend
-- Python
-- FastAPI
-- REST APIs
-
-### AI / Processing
-- Google Gemini API
-- Document processing and assessment services
-
-### Development Tools
-- Git & GitHub
-- Vercel
-
-## 📁 Project Structure
-
-```text
-VedaAI-Assessment/
-│
-├── backend/
-│   ├── app/
-│   │   ├── models/
-│   │   │   └── assessment.py
-│   │   ├── routes/
-│   │   │   └── process.py
-│   │   ├── services/
-│   │   │   ├── demo_data.py
-│   │   │   ├── document_processing.py
-│   │   │   └── gemini_service.py
-│   │   └── main.py
-│   ├── requirements.txt
-│   └── .env.example
-│
-├── frontend/
-│   ├── app/
-│   ├── public/
-│   ├── package.json
-│   ├── next.config.ts
-│   └── tsconfig.json
-│
-├── .gitignore
-└── README.md
-
-⚙️ Local Setup
-1. Clone the repository
-git clone https://github.com/Anushka8391/VedaAI-Assessment.git
-cd VedaAI-Assessment
-2. Backend Setup
+```bash
 cd backend
-
 python -m venv venv
-Windows
-venv\Scripts\activate
-
-Install dependencies:
-
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
+copy .env.example .env         # macOS/Linux: cp .env.example .env
+uvicorn app.main:app --reload  # http://localhost:8000
+```
 
-Create a .env file using .env.example and add the required API configuration.
+Frontend, in another terminal:
 
-Start the FastAPI server:
-
-uvicorn app.main:app --reload
-
-The backend will run locally on:
-
-http://localhost:8000
-3. Frontend Setup
-
-Open another terminal:
-
+```bash
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev                    # http://localhost:3000
+```
 
-The frontend will run locally on:
+## Configuration
 
-http://localhost:3000
-🔐 Environment Variables
+| Variable | Where | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | `backend/.env` | Needed for real marking. Without it only the sample works |
+| `GEMINI_MODEL` | `backend/.env` | Defaults to `gemini-3.8-flash` |
+| `FRONTEND_URL` | `backend/.env` | Origin allowed by CORS |
+| `NEXT_PUBLIC_API_URL` | `frontend/.env.local` | Backend address, default `http://localhost:8000` |
 
-Create the required environment files locally using the provided example files.
+## Limits
 
-Do not commit API keys, secrets, or other sensitive credentials to GitHub.
+PDF, PNG or JPG, up to 10 MB and 20 pages per file. The type is detected from the file contents.
 
-Example:
+## Tests
 
-backend/.env
-frontend/.env.local
+The tests replace the Gemini client with a fake, so they need no key and no network.
 
-Refer to the respective .env.example files for the required configuration.
+```bash
+cd backend && pip install -r requirements-dev.txt && pytest && ruff check app tests
+cd frontend && npm run lint && npm run build
+```
 
-🧑‍🏫 Basic Workflow
-Open the VedaAI application.
-Navigate to the assessment workflow.
-Upload the question paper.
-Upload the corresponding answer sheet.
-Start the assessment/processing workflow.
-Review the generated assessment information.
-🌐 Deployment
+## Known limitations
 
-The frontend application is deployed using Vercel.
-
-Live application:
-
-https://veda-ai-assessment.vercel.app
-
-The project follows a monorepo structure, with both the frontend and backend maintained inside the same GitHub repository.
-
-🎯 Project Objective
-
-The objective of VedaAI is to reduce the manual effort involved in evaluating student answer sheets by providing an AI-assisted workflow for document processing and assessment.
-
-👩‍💻 Author
-
-Anushka Singh
-
-GitHub:
-https://github.com/Anushka8391/VedaAI-Assessement
-
-
-### Now do only these 3 steps
-
-1. **Save** this as the root:
-   `VedaAI-Assessment/README.md`
-2. Run:
-   ```bash
-   git add README.md
-   git commit -m "Add project README"
-   git push
+- No sign-in, database or rate limit. Do not expose it publicly with a paid API key.
+- No marking scheme input: the model judges answers from its own knowledge.
+- Handwriting recognition and highlight positions can be wrong.
+- Uploaded files are sent to Google. Do not upload real student data without permission.
+- Hosting platforms may allow smaller requests or responses than the limits above.
