@@ -21,6 +21,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(process_router, prefix="/api")
+# Vercel forwards /svc/api/* to this service with the path unchanged.
+app.include_router(process_router, prefix="/svc/api", include_in_schema=False)
 
 
 @app.get("/svc/api/health", include_in_schema=False)
